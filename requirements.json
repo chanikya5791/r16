@@ -1,0 +1,69 @@
+{
+  "fixtureVersion": 1,
+  "synthetic": true,
+  "requirements": [
+    {
+      "id": "SL-BENCH-101",
+      "version": 2,
+      "title": "Event-driven order fulfillment",
+      "acceptance": [
+        "Orders checks Catalog product and stock before publishing order.created.",
+        "The worker updates the order only after reservation; cancellation releases previously reserved stock.",
+        "A duplicate idempotency key does not duplicate the order or its stock effects."
+      ],
+      "anchors": [
+        "r2:POST /orders",
+        "r3:GET /products/{id}",
+        "r4:src/worker.js",
+        "r3:POST /internal/reservations",
+        "r2:POST /internal/orders/{id}/fulfillment"
+      ]
+    },
+    {
+      "id": "SL-BENCH-102",
+      "version": 1,
+      "title": "Operator inventory and order visibility",
+      "acceptance": [
+        "Display real Catalog stock and the order queue for an operator.",
+        "Customer session cannot access the operator dashboard.",
+        "Selecting a status applies the Orders filter; browse actions do not write."
+      ],
+      "anchors": [
+        "r8:operator-dashboard",
+        "r6:POST /auth/login",
+        "r3:GET /products",
+        "r3:GET /products/{id}/stock",
+        "r2:GET /orders",
+        "r12:tests/operator.spec.ts"
+      ]
+    },
+    {
+      "id": "SL-BENCH-103",
+      "version": 1,
+      "title": "Stand-alone RPC quote",
+      "acceptance": [
+        "QuoteService/GetQuote computes total as quantity \u00d7 integer unit price in USD cents.",
+        "Quantity outside 1\u2013100 returns INVALID_ARGUMENT; unknown SKU returns NOT_FOUND."
+      ],
+      "anchors": [
+        "r9:quote.v1.QuoteService/GetQuote",
+        "r10:grpcurl acceptance"
+      ]
+    },
+    {
+      "id": "SL-BENCH-104",
+      "version": 1,
+      "title": "Checkout places and tracks an order",
+      "acceptance": [
+        "A valid checkout creates an order and eventually decrements stock once.",
+        "Insufficient stock does not create a successful order.",
+        "Test the browser path separately from HTTP and RPC tests."
+      ],
+      "anchors": [
+        "r1:checkout",
+        "r2:POST /orders",
+        "r11:tests/checkout.spec.ts"
+      ]
+    }
+  ]
+}
